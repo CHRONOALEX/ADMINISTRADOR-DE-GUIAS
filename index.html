@@ -2618,9 +2618,10 @@
                 else if (item.categoriaViaje === "Amazon Same Day") stats.choferes.s.add(item.conductor);
             }
             const estadosRetorno = ['Fin de Carga', 'No Embarcado TR2', 'No Entregado', 'No Recibido CEDIS'];
-            if (estadosRetorno.includes(item.estado) && !dataGuiasEscaneadas.has(item.guia) && !guiasEntregadas.has(item.guia) && item.estado !== 'No Recibido CEDIS') {
+            const esTercero = normalizeColHeader(item.estado) === 'enviado a tercero';
+            if ((estadosRetorno.includes(item.estado) || esTercero) && !dataGuiasEscaneadas.has(item.guia) && !guiasEntregadas.has(item.guia) && item.estado !== 'No Recibido CEDIS') {
                 if (item.estado === 'No Embarcado TR2') stats.pendNoEmb++;
-                if (item.estado === 'No Entregado') stats.pendNoEnt++;
+                if (item.estado === 'No Entregado' || esTercero) stats.pendNoEnt++;
                 const match = item.guia.toLowerCase().includes(query) || item.conductor.toLowerCase().includes(query) || String(item.viaje).includes(query);
                 if (match) {
                     pendientesCount++;
@@ -2631,7 +2632,7 @@
         });
 
         const tableHtml = matchedItems.map(item => {
-            const badgeClass = item.estado === 'No Entregado' ? 'c-badge no-ent' : 'c-badge no-emb';
+            const badgeClass = (item.estado === 'No Entregado' || normalizeColHeader(item.estado) === 'enviado a tercero') ? 'c-badge no-ent' : 'c-badge no-emb';
             const count = driverPendingCount[item.conductor] || 0;
             const tip = `${count} guía${count === 1 ? '' : 's'} pendiente${count === 1 ? '' : 's'} por devolver`;
             return `

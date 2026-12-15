@@ -2343,7 +2343,8 @@
     }
 
     function cambiarUmbralDias() {
-        umbralDiasCuadratura = umbralDiasCuadratura >= 4 ? 2 : umbralDiasCuadratura + 1;
+        const opcionesUmbral = [2, 3, 4, 10];
+        umbralDiasCuadratura = opcionesUmbral[(opcionesUmbral.indexOf(umbralDiasCuadratura) + 1) % opcionesUmbral.length];
         document.querySelectorAll('#umbral-dias-label, #umbral-dias-label-2, #umbral-dias-label-3').forEach(el => el.innerText = umbralDiasCuadratura);
         if (cuadraturaTipoDetectado) processCuadraturaAuto();
     }
